@@ -12,7 +12,7 @@ import lombok.Setter;
 @Entity
 @Table(name = "game_systems")
 
-public class GameSystem {
+public class GameSystem extends AbstractEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
