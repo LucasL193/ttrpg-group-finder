@@ -31,7 +31,7 @@ public record UserInsertDTO(
         String language
 ) {
     @JsonIgnore
-    @AssertTrue(message = "Password must not exceed 72 bytes")
+    @AssertTrue(message = "Password is too long. Use up to 72 Latin characters or 36 Greek characters")
     public boolean isPasswordWithinByteLimit() {
         return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;
     }
