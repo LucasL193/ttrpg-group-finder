@@ -21,7 +21,7 @@ public class UserMapper {
 
     public UserReadOnlyDTO toReadOnlyDTO(User user) {
         return new UserReadOnlyDTO(
-                user.getId(),
+                user.getUuid(),
                 user.getUsername(),
                 user.getEmail(),
                 user.getName(),
@@ -33,7 +33,7 @@ public class UserMapper {
 
     public UserPublicDTO toPublicDTO(User user) {
         return new UserPublicDTO(
-                user.getId(),
+                user.getUuid(),
                 user.getUsername(),
                 user.getCountry(),
                 user.getLanguage()

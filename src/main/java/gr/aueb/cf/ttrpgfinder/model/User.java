@@ -1,8 +1,10 @@
 package gr.aueb.cf.ttrpgfinder.model;
 
+import java.util.UUID;
 import gr.aueb.cf.ttrpgfinder.model.enums.AccountStatus;
 import gr.aueb.cf.ttrpgfinder.model.enums.UserRole;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -12,17 +14,22 @@ import lombok.Setter;
         name = "users",
         uniqueConstraints = {
                 @UniqueConstraint(name = "uk_users_username", columnNames = "username"),
-                @UniqueConstraint(name = "uk_users_email", columnNames = "email")
+                @UniqueConstraint(name = "uk_users_email", columnNames = "email"),
+                @UniqueConstraint(name = "uk_users_uuid", columnNames = "uuid")
         }
 )
 @Getter
 @Setter
 @NoArgsConstructor
-public class User {
+public class User extends AbstractEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Setter(AccessLevel.NONE)
+    @Column(nullable = false, updatable = false, columnDefinition = "BINARY(16)")
+    private UUID uuid = UUID.randomUUID();
 
     @Column(nullable = false, length = 50)
     private String username;

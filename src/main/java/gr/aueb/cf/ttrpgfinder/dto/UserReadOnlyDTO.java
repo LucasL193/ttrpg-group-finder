@@ -1,7 +1,9 @@
 package gr.aueb.cf.ttrpgfinder.dto;
 
+import java.util.UUID;
+
 public record UserReadOnlyDTO(
-        Long id,
+        UUID uuid,
         String username,
         String email,
         String name,
