@@ -1,6 +1,7 @@
 package gr.aueb.cf.ttrpgfinder.model;
 
 import gr.aueb.cf.ttrpgfinder.model.enums.GameFrequency;
+import gr.aueb.cf.ttrpgfinder.model.enums.GroupRole;
 import gr.aueb.cf.ttrpgfinder.model.enums.SessionMode;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -68,4 +69,24 @@ public class GameGroup extends AbstractEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "game_system_id", nullable = false)
     private GameSystem gameSystem;
+
+    @OneToMany(mappedBy = "gameGroup", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<GroupMember> members = new HashSet<>();
+
+    public void addMember(GroupMember member) {
+        members.add(member);
+        member.setGameGroup(this);
+    }
+
+    public boolean isFull() {
+        return members.size() >= groupMemberLimit;
+    }
+
+    public boolean hasGm() {
+        return members.stream().anyMatch(m -> m.getGroupRole() == GroupRole.GM);
+    }
+
+    public boolean isOwnedBy(User user) {
+        return owner.getId().equals(user.getId());
+    }
 }
