@@ -7,6 +7,7 @@ import gr.aueb.cf.ttrpgfinder.exception.ResourceNotFoundException;
 import gr.aueb.cf.ttrpgfinder.mapper.GameGroupMapper;
 import gr.aueb.cf.ttrpgfinder.model.GameGroup;
 import gr.aueb.cf.ttrpgfinder.model.GameSystem;
+import gr.aueb.cf.ttrpgfinder.model.GroupMember;
 import gr.aueb.cf.ttrpgfinder.model.User;
 import gr.aueb.cf.ttrpgfinder.model.enums.SessionMode;
 import gr.aueb.cf.ttrpgfinder.repository.GameGroupRepository;
@@ -49,11 +50,18 @@ public class GameGroupService {
         GameSystem gameSystem = gameSystemRepository.findById(dto.gameSystemId())
                 .orElseThrow(() -> new ResourceNotFoundException("Game system not found"));
 
-        // 5. build and save
-        GameGroup saved = gameGroupRepository.save(
-                gameGroupMapper.toEntity(dto, owner, gameSystem));
+        // 5. build the group and add the owner as its first member
+        GameGroup group = gameGroupMapper.toEntity(dto, owner, gameSystem);
 
-        // 6. return the DTO
+        GroupMember ownerMember = new GroupMember();
+        ownerMember.setUser(owner);
+        ownerMember.setGroupRole(dto.ownerRole());
+        group.addMember(ownerMember);
+
+        // 6. save (the cascade saves the member too)
+        GameGroup saved = gameGroupRepository.save(group);
+
+        // 7. return the DTO
         return gameGroupMapper.toReadOnlyDTO(saved);
     }
 

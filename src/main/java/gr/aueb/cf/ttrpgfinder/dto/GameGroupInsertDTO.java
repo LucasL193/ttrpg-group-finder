@@ -1,6 +1,7 @@
 package gr.aueb.cf.ttrpgfinder.dto;
 
 import gr.aueb.cf.ttrpgfinder.model.enums.GameFrequency;
+import gr.aueb.cf.ttrpgfinder.model.enums.GroupRole;
 import gr.aueb.cf.ttrpgfinder.model.enums.SessionMode;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -25,5 +26,6 @@ public record GameGroupInsertDTO(
         @NotNull SessionMode mode,
         @Size(max = 255) String location,
         @NotNull Long gameSystemId,
-        @NotNull UUID ownerUuid
+        @NotNull UUID ownerUuid,
+        @NotNull GroupRole ownerRole
 ) {}
