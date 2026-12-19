@@ -28,7 +28,7 @@ public class User extends AbstractEntity {
     private Long id;
 
     @Setter(AccessLevel.NONE)
-    @Column(nullable = false, updatable = false, columnDefinition = "BINARY(16)")
+    @Column(nullable = false, updatable = false, unique = true, columnDefinition = "BINARY(16)")
     private UUID uuid = UUID.randomUUID();
 
     @Column(nullable = false, length = 50)
