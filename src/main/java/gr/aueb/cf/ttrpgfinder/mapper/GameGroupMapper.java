@@ -2,12 +2,15 @@ package gr.aueb.cf.ttrpgfinder.mapper;
 
 import gr.aueb.cf.ttrpgfinder.dto.GameGroupInsertDTO;
 import gr.aueb.cf.ttrpgfinder.dto.GameGroupReadOnlyDTO;
+import gr.aueb.cf.ttrpgfinder.dto.GroupMemberReadOnlyDTO;
 import gr.aueb.cf.ttrpgfinder.model.GameGroup;
 import gr.aueb.cf.ttrpgfinder.model.GameSystem;
+import gr.aueb.cf.ttrpgfinder.model.GroupMember;
 import gr.aueb.cf.ttrpgfinder.model.User;
 import org.springframework.stereotype.Component;
 
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.HashSet;
 
 @Component
@@ -44,7 +47,19 @@ public class GameGroupMapper {
                 group.getGameSystem().getId(),
                 group.getGameSystem().getName(),
                 group.getOwner().getUuid(),
-                group.getOwner().getUsername()
+                group.getOwner().getUsername(),
+                group.getMembers().stream()
+                        .sorted(Comparator.comparing(GroupMember::getCreatedAt))
+                        .map(this::toMemberDTO)
+                        .toList()
+        );
+    }
+
+    private GroupMemberReadOnlyDTO toMemberDTO(GroupMember member) {
+        return new GroupMemberReadOnlyDTO(
+                member.getUser().getUuid(),
+                member.getUser().getUsername(),
+                member.getGroupRole()
         );
     }
 }

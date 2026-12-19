@@ -5,6 +5,7 @@ import gr.aueb.cf.ttrpgfinder.model.enums.SessionMode;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -22,5 +23,6 @@ public record GameGroupReadOnlyDTO(
         Long gameSystemId,
         String gameSystemName,
         UUID ownerUuid,
-        String ownerUsername
+        String ownerUsername,
+        List<GroupMemberReadOnlyDTO> members
 ) {}
