@@ -4,5 +4,6 @@ public enum GameFrequency {
     ONESHOT,
     WEEKLY,
     BIWEEKLY,
-    MONTHLY
+    MONTHLY,
+    FLEXIBLE
 }
