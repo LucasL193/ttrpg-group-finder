@@ -21,4 +21,6 @@ public interface JoinRequestRepository extends JpaRepository<JoinRequest, Long> 
     @EntityGraph(attributePaths = "user")
     List<JoinRequest> findByGameGroupAndJoinRequestStatusOrderByCreatedAtAsc(
             GameGroup gameGroup, RequestStatus status);
+
+    void deleteByGameGroup(GameGroup gameGroup);
 }

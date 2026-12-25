@@ -21,4 +21,6 @@ public interface InviteRepository extends JpaRepository<Invite, Long> {
     @EntityGraph(attributePaths = {"user", "gameGroup"})
     List<Invite> findByUserAndInviteStatusOrderByCreatedAtAsc(
             User user, RequestStatus status);
+
+    void deleteByGameGroup(GameGroup gameGroup);
 }
