@@ -21,6 +21,10 @@ import gr.aueb.cf.ttrpgfinder.exception.BusinessRuleException;
 import gr.aueb.cf.ttrpgfinder.exception.ForbiddenActionException;
 import gr.aueb.cf.ttrpgfinder.repository.InviteRepository;
 import gr.aueb.cf.ttrpgfinder.repository.JoinRequestRepository;
+import gr.aueb.cf.ttrpgfinder.specification.GameGroupSpecifications;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.time.ZoneId;
 import java.util.UUID;
@@ -77,6 +81,20 @@ public class GameGroupService {
         GameGroup group = gameGroupRepository.findByUuid(uuid)
                 .orElseThrow(() -> new ResourceNotFoundException("Game group not found"));
         return gameGroupMapper.toReadOnlyDTO(group);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<GameGroupReadOnlyDTO> getAll(Long gameSystemId, SessionMode mode,
+                                             Boolean hasFreeSlot, Boolean needsGm,
+                                             Pageable pageable) {
+        Specification<GameGroup> spec = Specification.allOf(
+                GameGroupSpecifications.hasGameSystem(gameSystemId),
+                GameGroupSpecifications.hasMode(mode),
+                GameGroupSpecifications.hasFreeSlot(hasFreeSlot),
+                GameGroupSpecifications.needsGm(needsGm));
+
+        return gameGroupRepository.findAll(spec, pageable)
+                .map(gameGroupMapper::toReadOnlyDTO);
     }
 
     @Transactional
