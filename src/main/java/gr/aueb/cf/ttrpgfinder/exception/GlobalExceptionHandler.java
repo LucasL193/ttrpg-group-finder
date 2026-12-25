@@ -5,6 +5,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.data.core.PropertyReferenceException;
 
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -39,6 +40,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidInputException.class)
     public ProblemDetail handleInvalidInput(InvalidInputException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ProblemDetail handleInvalidSort(PropertyReferenceException ex) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "Invalid sort property: " + ex.getPropertyName());
     }
 
     @ExceptionHandler(BusinessRuleException.class)
