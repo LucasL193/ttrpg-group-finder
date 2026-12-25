@@ -16,6 +16,11 @@ import gr.aueb.cf.ttrpgfinder.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import gr.aueb.cf.ttrpgfinder.dto.OwnershipTransferDTO;
+import gr.aueb.cf.ttrpgfinder.exception.BusinessRuleException;
+import gr.aueb.cf.ttrpgfinder.exception.ForbiddenActionException;
+import gr.aueb.cf.ttrpgfinder.repository.InviteRepository;
+import gr.aueb.cf.ttrpgfinder.repository.JoinRequestRepository;
 
 import java.time.ZoneId;
 import java.util.UUID;
@@ -28,6 +33,8 @@ public class GameGroupService {
     private final UserRepository userRepository;
     private final GameSystemRepository gameSystemRepository;
     private final GameGroupMapper gameGroupMapper;
+    private final JoinRequestRepository joinRequestRepository;
+    private final InviteRepository inviteRepository;
 
     @Transactional
     public GameGroupReadOnlyDTO create(GameGroupInsertDTO dto) {
@@ -70,5 +77,79 @@ public class GameGroupService {
         GameGroup group = gameGroupRepository.findByUuid(uuid)
                 .orElseThrow(() -> new ResourceNotFoundException("Game group not found"));
         return gameGroupMapper.toReadOnlyDTO(group);
+    }
+
+    @Transactional
+    public void removeMember(UUID groupUuid, UUID memberUuid, UUID requesterUuid) {
+        GameGroup group = findGroup(groupUuid);
+        User requester = findUser(requesterUuid);
+        User user = findUser(memberUuid);
+
+        // you can remove yourself, the owner can remove anyone
+        if (!requesterUuid.equals(memberUuid) && !group.isOwnedBy(requester)) {
+            throw new ForbiddenActionException("Only the owner can remove other members");
+        }
+
+        GroupMember member = group.findMember(user)
+                .orElseThrow(() -> new ResourceNotFoundException("Member not found in this group"));
+
+        if (group.isOwnedBy(user)) {
+            if (group.getMembers().size() > 1) {
+                throw new BusinessRuleException(
+                        "Transfer the ownership or delete the group before leaving");
+            }
+            // the owner was the only member
+            deleteGroup(group);
+            return;
+        }
+
+        group.removeMember(member);
+    }
+
+    @Transactional
+    public GameGroupReadOnlyDTO transferOwnership(UUID groupUuid, UUID ownerUuid,
+                                                  OwnershipTransferDTO dto) {
+        GameGroup group = findGroup(groupUuid);
+        checkOwner(group, ownerUuid);
+        User newOwner = findUser(dto.newOwnerUuid());
+
+        if (group.isOwnedBy(newOwner)) {
+            throw new BusinessRuleException("This user is already the owner");
+        }
+        if (group.findMember(newOwner).isEmpty()) {
+            throw new BusinessRuleException("The new owner must be a member of the group");
+        }
+
+        group.setOwner(newOwner);
+        return gameGroupMapper.toReadOnlyDTO(group);
+    }
+
+    @Transactional
+    public void delete(UUID groupUuid, UUID ownerUuid) {
+        GameGroup group = findGroup(groupUuid);
+        checkOwner(group, ownerUuid);
+        deleteGroup(group);
+    }
+
+    private void deleteGroup(GameGroup group) {
+        joinRequestRepository.deleteByGameGroup(group);
+        inviteRepository.deleteByGameGroup(group);
+        gameGroupRepository.delete(group);   // cascade removes the members
+    }
+
+    private GameGroup findGroup(UUID groupUuid) {
+        return gameGroupRepository.findByUuid(groupUuid)
+                .orElseThrow(() -> new ResourceNotFoundException("Game group not found"));
+    }
+
+    private User findUser(UUID userUuid) {
+        return userRepository.findByUuid(userUuid)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
+    private void checkOwner(GameGroup group, UUID ownerUuid) {
+        if (!group.isOwnedBy(findUser(ownerUuid))) {
+            throw new ForbiddenActionException("Only the owner can manage the group");
+        }
     }
 }
