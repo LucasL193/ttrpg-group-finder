@@ -15,6 +15,7 @@ import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Optional;
 
 @Entity
 @Table(name = "game_groups")
@@ -76,6 +77,16 @@ public class GameGroup extends AbstractEntity {
     public void addMember(GroupMember member) {
         members.add(member);
         member.setGameGroup(this);
+    }
+
+    public Optional<GroupMember> findMember(User user) {
+        return members.stream()
+                .filter(m -> m.getUser().getId().equals(user.getId()))
+                .findFirst();
+    }
+
+    public void removeMember(GroupMember member) {
+        members.remove(member);
     }
 
     public boolean isFull() {
