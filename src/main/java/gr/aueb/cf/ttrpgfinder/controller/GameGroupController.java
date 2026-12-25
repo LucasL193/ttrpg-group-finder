@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import gr.aueb.cf.ttrpgfinder.dto.OwnershipTransferDTO;
 
 import java.util.UUID;
 
@@ -27,5 +28,27 @@ public class GameGroupController {
     @GetMapping("/{uuid}")
     public GameGroupReadOnlyDTO getByUuid(@PathVariable UUID uuid) {
         return gameGroupService.getByUuid(uuid);
+    }
+
+    @DeleteMapping("/{uuid}/members/{userUuid}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeMember(@PathVariable UUID uuid,
+                             @PathVariable UUID userUuid,
+                             @RequestParam UUID requesterUuid) {
+        gameGroupService.removeMember(uuid, userUuid, requesterUuid);
+    }
+
+    @PutMapping("/{uuid}/owner")
+    public GameGroupReadOnlyDTO transferOwnership(@PathVariable UUID uuid,
+                                                  @RequestParam UUID ownerUuid,
+                                                  @Valid @RequestBody OwnershipTransferDTO dto) {
+        return gameGroupService.transferOwnership(uuid, ownerUuid, dto);
+    }
+
+    @DeleteMapping("/{uuid}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID uuid,
+                       @RequestParam UUID ownerUuid) {
+        gameGroupService.delete(uuid, ownerUuid);
     }
 }
