@@ -8,6 +8,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import gr.aueb.cf.ttrpgfinder.model.enums.LfgRole;
+import gr.aueb.cf.ttrpgfinder.model.enums.SessionMode;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 
 import java.util.UUID;
 
@@ -22,6 +29,17 @@ public class LfgPostController {
     public ResponseEntity<LfgPostReadOnlyDTO> create(@Valid @RequestBody LfgPostInsertDTO dto) {
         LfgPostReadOnlyDTO created = lfgPostService.create(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+    }
+
+    @GetMapping
+    public PagedModel<LfgPostReadOnlyDTO> getAll(
+            @RequestParam(required = false) Long gameSystemId,
+            @RequestParam(required = false) SessionMode mode,
+            @RequestParam(required = false) LfgRole lfgRole,
+            @ParameterObject
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        return new PagedModel<>(lfgPostService.getAll(gameSystemId, mode, lfgRole, pageable));
     }
 
     @GetMapping("/{uuid}")
