@@ -16,6 +16,11 @@ import gr.aueb.cf.ttrpgfinder.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import gr.aueb.cf.ttrpgfinder.model.enums.LfgRole;
+import gr.aueb.cf.ttrpgfinder.specification.LfgPostSpecifications;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.time.ZoneId;
 import java.util.HashSet;
@@ -70,5 +75,17 @@ public class LfgPostService {
         LfgPost post = lfgPostRepository.findByUuid(uuid)
                 .orElseThrow(() -> new ResourceNotFoundException("LFG post not found"));
         return lfgPostMapper.toReadOnlyDTO(post);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<LfgPostReadOnlyDTO> getAll(Long gameSystemId, SessionMode mode,
+                                           LfgRole lfgRole, Pageable pageable) {
+        Specification<LfgPost> spec = Specification.allOf(
+                LfgPostSpecifications.hasGameSystem(gameSystemId),
+                LfgPostSpecifications.hasMode(mode),
+                LfgPostSpecifications.hasLfgRole(lfgRole));
+
+        return lfgPostRepository.findAll(spec, pageable)
+                .map(lfgPostMapper::toReadOnlyDTO);
     }
 }
