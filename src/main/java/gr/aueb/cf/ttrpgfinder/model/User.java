@@ -2,7 +2,6 @@ package gr.aueb.cf.ttrpgfinder.model;
 
 import java.util.UUID;
 import gr.aueb.cf.ttrpgfinder.model.enums.AccountStatus;
-import gr.aueb.cf.ttrpgfinder.model.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -52,9 +51,9 @@ public class User extends AbstractEntity {
     @Column(length = 50)
     private String language;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "user_role", nullable = false, length = 20)
-    private UserRole userRole = UserRole.USER;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "role_id", nullable = false)
+    private Role role;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "account_status", nullable = false, length = 20)

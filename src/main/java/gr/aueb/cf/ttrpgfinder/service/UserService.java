@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import gr.aueb.cf.ttrpgfinder.model.Role;
+import gr.aueb.cf.ttrpgfinder.repository.RoleRepository;
 
 import java.util.Locale;
 
@@ -20,6 +22,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final RoleRepository roleRepository;
 
     @Transactional
     public UserReadOnlyDTO register(UserInsertDTO dto) {
@@ -40,6 +43,10 @@ public class UserService {
         User user = userMapper.toEntity(dto);
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(dto.password()));
+
+        Role userRole = roleRepository.findByName("USER")
+                .orElseThrow(() -> new IllegalStateException("Role USER not found"));
+        user.setRole(userRole);
 
         // 5. save
         User savedUser = userRepository.save(user);
