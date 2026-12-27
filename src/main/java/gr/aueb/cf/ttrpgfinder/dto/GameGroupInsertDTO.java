@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Size;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.Set;
-import java.util.UUID;
+
 
 public record GameGroupInsertDTO(
         @NotBlank @Size(max = 255) String groupName,
@@ -26,6 +26,5 @@ public record GameGroupInsertDTO(
         @NotNull SessionMode mode,
         @Size(max = 255) String location,
         @NotNull Long gameSystemId,
-        @NotNull UUID ownerUuid,
         @NotNull GroupRole ownerRole
 ) {}

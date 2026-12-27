@@ -34,9 +34,9 @@ public class JoinRequestService {
     private final JoinRequestMapper joinRequestMapper;
 
     @Transactional
-    public JoinRequestReadOnlyDTO create(UUID groupUuid, JoinRequestInsertDTO dto) {
+    public JoinRequestReadOnlyDTO create(UUID groupUuid, UUID userUuid, JoinRequestInsertDTO dto) {
         GameGroup group = findGroup(groupUuid);
-        User user = userRepository.findByUuid(dto.userUuid())
+        User user = userRepository.findByUuid(userUuid)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         if (joinRequestRepository.existsByUserAndGameGroupAndJoinRequestStatus(

@@ -41,7 +41,7 @@ public class GameGroupService {
     private final InviteRepository inviteRepository;
 
     @Transactional
-    public GameGroupReadOnlyDTO create(GameGroupInsertDTO dto) {
+    public GameGroupReadOnlyDTO create(UUID ownerUuid, GameGroupInsertDTO dto) {
         // 1. valid timezone? (e.g. Europe/Athens)
         if (!ZoneId.getAvailableZoneIds().contains(dto.timezone())) {
             throw new InvalidInputException("Invalid timezone: " + dto.timezone());
@@ -54,7 +54,7 @@ public class GameGroupService {
         }
 
         // 3. owner exists?
-        User owner = userRepository.findByUuid(dto.ownerUuid())
+        User owner = userRepository.findByUuid(ownerUuid)
                 .orElseThrow(() -> new ResourceNotFoundException("Owner not found"));
 
         // 4. game system exists?

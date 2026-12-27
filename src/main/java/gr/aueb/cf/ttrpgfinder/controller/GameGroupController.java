@@ -15,6 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
+import gr.aueb.cf.ttrpgfinder.model.User;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import java.util.UUID;
 
@@ -26,8 +28,9 @@ public class GameGroupController {
     private final GameGroupService gameGroupService;
 
     @PostMapping
-    public ResponseEntity<GameGroupReadOnlyDTO> create(@Valid @RequestBody GameGroupInsertDTO dto) {
-        GameGroupReadOnlyDTO created = gameGroupService.create(dto);
+    public ResponseEntity<GameGroupReadOnlyDTO> create(@AuthenticationPrincipal User currentUser,
+                                                       @Valid @RequestBody GameGroupInsertDTO dto) {
+        GameGroupReadOnlyDTO created = gameGroupService.create(currentUser.getUuid(), dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -53,21 +56,21 @@ public class GameGroupController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeMember(@PathVariable UUID uuid,
                              @PathVariable UUID userUuid,
-                             @RequestParam UUID requesterUuid) {
-        gameGroupService.removeMember(uuid, userUuid, requesterUuid);
+                             @AuthenticationPrincipal User currentUser) {
+        gameGroupService.removeMember(uuid, userUuid, currentUser.getUuid());
     }
 
     @PutMapping("/{uuid}/owner")
     public GameGroupReadOnlyDTO transferOwnership(@PathVariable UUID uuid,
-                                                  @RequestParam UUID ownerUuid,
+                                                  @AuthenticationPrincipal User currentUser,
                                                   @Valid @RequestBody OwnershipTransferDTO dto) {
-        return gameGroupService.transferOwnership(uuid, ownerUuid, dto);
+        return gameGroupService.transferOwnership(uuid, currentUser.getUuid(), dto);
     }
 
     @DeleteMapping("/{uuid}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID uuid,
-                       @RequestParam UUID ownerUuid) {
-        gameGroupService.delete(uuid, ownerUuid);
+                       @AuthenticationPrincipal User currentUser) {
+        gameGroupService.delete(uuid, currentUser.getUuid());
     }
 }

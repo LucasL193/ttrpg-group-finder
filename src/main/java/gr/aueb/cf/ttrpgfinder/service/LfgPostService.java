@@ -37,7 +37,7 @@ public class LfgPostService {
     private final LfgPostMapper lfgPostMapper;
 
     @Transactional
-    public LfgPostReadOnlyDTO create(LfgPostInsertDTO dto) {
+    public LfgPostReadOnlyDTO create(UUID userUuid, LfgPostInsertDTO dto) {
         // 1. valid timezone?
         if (!ZoneId.getAvailableZoneIds().contains(dto.timezone())) {
             throw new InvalidInputException("Invalid timezone: " + dto.timezone());
@@ -50,7 +50,7 @@ public class LfgPostService {
         }
 
         // 3. user exists?
-        User user = userRepository.findByUuid(dto.userUuid())
+        User user = userRepository.findByUuid(userUuid)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         // 4. one post per user

@@ -2,10 +2,12 @@ package gr.aueb.cf.ttrpgfinder.controller;
 
 import gr.aueb.cf.ttrpgfinder.dto.InviteInsertDTO;
 import gr.aueb.cf.ttrpgfinder.dto.InviteReadOnlyDTO;
+import gr.aueb.cf.ttrpgfinder.model.User;
 import gr.aueb.cf.ttrpgfinder.service.InviteService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,25 +23,25 @@ public class InviteController {
     @PostMapping("/game-groups/{groupUuid}/invites")
     @ResponseStatus(HttpStatus.CREATED)
     public InviteReadOnlyDTO create(@PathVariable UUID groupUuid,
-                                    @RequestParam UUID ownerUuid,
+                                    @AuthenticationPrincipal User currentUser,
                                     @Valid @RequestBody InviteInsertDTO dto) {
-        return inviteService.create(groupUuid, ownerUuid, dto);
+        return inviteService.create(groupUuid, currentUser.getUuid(), dto);
     }
 
     @GetMapping("/invites")
-    public List<InviteReadOnlyDTO> getPending(@RequestParam UUID userUuid) {
-        return inviteService.getPending(userUuid);
+    public List<InviteReadOnlyDTO> getPending(@AuthenticationPrincipal User currentUser) {
+        return inviteService.getPending(currentUser.getUuid());
     }
 
     @PostMapping("/invites/{inviteUuid}/accept")
     public InviteReadOnlyDTO accept(@PathVariable UUID inviteUuid,
-                                    @RequestParam UUID userUuid) {
-        return inviteService.accept(inviteUuid, userUuid);
+                                    @AuthenticationPrincipal User currentUser) {
+        return inviteService.accept(inviteUuid, currentUser.getUuid());
     }
 
     @PostMapping("/invites/{inviteUuid}/reject")
     public InviteReadOnlyDTO reject(@PathVariable UUID inviteUuid,
-                                    @RequestParam UUID userUuid) {
-        return inviteService.reject(inviteUuid, userUuid);
+                                    @AuthenticationPrincipal User currentUser) {
+        return inviteService.reject(inviteUuid, currentUser.getUuid());
     }
 }

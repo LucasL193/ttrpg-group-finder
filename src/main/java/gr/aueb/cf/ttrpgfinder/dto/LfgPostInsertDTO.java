@@ -11,10 +11,8 @@ import jakarta.validation.constraints.Size;
 
 import java.time.DayOfWeek;
 import java.util.Set;
-import java.util.UUID;
 
 public record LfgPostInsertDTO(
-        @NotNull UUID userUuid,
         @NotEmpty Set<@NotNull Long> gameSystemIds,
         @NotNull GameFrequency gameFrequency,
         Experience experience,

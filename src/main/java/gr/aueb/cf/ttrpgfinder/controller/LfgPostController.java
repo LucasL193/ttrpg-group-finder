@@ -15,6 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.PagedModel;
+import gr.aueb.cf.ttrpgfinder.model.User;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import java.util.UUID;
 
@@ -26,8 +28,9 @@ public class LfgPostController {
     private final LfgPostService lfgPostService;
 
     @PostMapping
-    public ResponseEntity<LfgPostReadOnlyDTO> create(@Valid @RequestBody LfgPostInsertDTO dto) {
-        LfgPostReadOnlyDTO created = lfgPostService.create(dto);
+    public ResponseEntity<LfgPostReadOnlyDTO> create(@AuthenticationPrincipal User currentUser,
+                                                     @Valid @RequestBody LfgPostInsertDTO dto) {
+        LfgPostReadOnlyDTO created = lfgPostService.create(currentUser.getUuid(), dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
