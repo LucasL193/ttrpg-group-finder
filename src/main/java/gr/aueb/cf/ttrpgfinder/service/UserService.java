@@ -12,6 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import gr.aueb.cf.ttrpgfinder.model.Role;
 import gr.aueb.cf.ttrpgfinder.repository.RoleRepository;
+import gr.aueb.cf.ttrpgfinder.exception.ForbiddenActionException;
+import gr.aueb.cf.ttrpgfinder.exception.ResourceNotFoundException;
+import gr.aueb.cf.ttrpgfinder.model.enums.AccountStatus;
+import java.util.UUID;
 
 import java.util.Locale;
 
@@ -53,5 +57,26 @@ public class UserService {
 
         // 6. return without the password
         return userMapper.toReadOnlyDTO(savedUser);
+    }
+
+    @Transactional
+    public void ban(UUID userUuid) {
+        changeStatus(userUuid, AccountStatus.BANNED);
+    }
+
+    @Transactional
+    public void unban(UUID userUuid) {
+        changeStatus(userUuid, AccountStatus.ACTIVATED);
+    }
+
+    private void changeStatus(UUID userUuid, AccountStatus status) {
+        User user = userRepository.findByUuid(userUuid)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (user.getRole().getName().equals("ADMIN")) {
+            throw new ForbiddenActionException("Admins cannot be banned or unbanned");
+        }
+
+        user.setAccountStatus(status);
     }
 }

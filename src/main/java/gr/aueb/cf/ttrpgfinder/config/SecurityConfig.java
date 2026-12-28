@@ -39,6 +39,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/game-systems").hasAuthority("INSERT_GAME_SYSTEM")
                         .requestMatchers(HttpMethod.POST, "/api/game-groups").hasAuthority("INSERT_GROUP")
                         .requestMatchers(HttpMethod.POST, "/api/lfg-posts").hasAuthority("INSERT_LFG_POST")
+                        .requestMatchers(HttpMethod.POST, "/api/users/*/ban", "/api/users/*/unban").hasAuthority("BAN_USER")
                         // everything else
                         .anyRequest().authenticated())
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, userDetailsService),
