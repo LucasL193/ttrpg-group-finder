@@ -71,6 +71,6 @@ public class GameGroupController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID uuid,
                        @AuthenticationPrincipal User currentUser) {
-        gameGroupService.delete(uuid, currentUser.getUuid());
+        gameGroupService.delete(uuid, currentUser);
     }
 }

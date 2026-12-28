@@ -143,9 +143,16 @@ public class GameGroupService {
     }
 
     @Transactional
-    public void delete(UUID groupUuid, UUID ownerUuid) {
+    public void delete(UUID groupUuid, User currentUser) {
         GameGroup group = findGroup(groupUuid);
-        checkOwner(group, ownerUuid);
+
+        boolean canDeleteAny = currentUser.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("DELETE_ANY_GROUP"));
+
+        if (!canDeleteAny && !group.isOwnedBy(currentUser)) {
+            throw new ForbiddenActionException("Only the owner or an admin can delete the group");
+        }
+
         deleteGroup(group);
     }
 
