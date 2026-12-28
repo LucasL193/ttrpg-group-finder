@@ -21,6 +21,7 @@ import gr.aueb.cf.ttrpgfinder.specification.LfgPostSpecifications;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import gr.aueb.cf.ttrpgfinder.exception.ForbiddenActionException;
 
 import java.time.ZoneId;
 import java.util.HashSet;
@@ -87,5 +88,21 @@ public class LfgPostService {
 
         return lfgPostRepository.findAll(spec, pageable)
                 .map(lfgPostMapper::toReadOnlyDTO);
+    }
+
+    @Transactional
+    public void delete(UUID postUuid, User currentUser) {
+        LfgPost post = lfgPostRepository.findByUuid(postUuid)
+                .orElseThrow(() -> new ResourceNotFoundException("LFG post not found"));
+
+        boolean canDeleteAny = currentUser.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("DELETE_ANY_LFG_POST"));
+        boolean isAuthor = post.getUser().getId().equals(currentUser.getId());
+
+        if (!canDeleteAny && !isAuthor) {
+            throw new ForbiddenActionException("Only the author or an admin can delete the post");
+        }
+
+        lfgPostRepository.delete(post);
     }
 }

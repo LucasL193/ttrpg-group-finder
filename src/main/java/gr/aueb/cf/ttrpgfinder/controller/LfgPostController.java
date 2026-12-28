@@ -49,4 +49,11 @@ public class LfgPostController {
     public LfgPostReadOnlyDTO getByUuid(@PathVariable UUID uuid) {
         return lfgPostService.getByUuid(uuid);
     }
+
+    @DeleteMapping("/{uuid}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID uuid,
+                       @AuthenticationPrincipal User currentUser) {
+        lfgPostService.delete(uuid, currentUser);
+    }
 }
