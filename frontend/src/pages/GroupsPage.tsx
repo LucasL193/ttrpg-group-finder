@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { GameGroup, Page } from '../types/gameGroup.ts'
+import { Link } from 'react-router'
 
 function GroupsPage() {
     const [groups, setGroups] = useState<GameGroup[]>([])
@@ -38,13 +39,13 @@ function GroupsPage() {
             {groups.length === 0 && <p>No groups yet.</p>}
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {groups.map((group) => (
-                    <article key={group.uuid} className="rounded-xl border border-slate-200 bg-white p-5">
+                    <Link to={`/groups/${group.uuid}`} key={group.uuid} className="rounded-xl border border-slate-200 bg-white p-5 hover:border-violet-400">
                         <p className="text-sm font-semibold text-violet-700">{group.gameSystemName}</p>
                         <h2 className="text-xl font-bold">{group.groupName}</h2>
                         <p className="text-slate-600">{group.day.join(', ')} {group.time?.slice(0, 5)} · {group.gameFrequency}</p>
                         <p className="text-slate-600">{group.mode === 'ONLINE' ? 'Online' : group.location}</p>
                         <p className="mt-3">{group.members.length}/{group.groupMemberLimit} members</p>
-                    </article>
+                    </Link>
                 ))}
             </div>
         </>
