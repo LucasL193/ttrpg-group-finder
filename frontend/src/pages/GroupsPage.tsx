@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import type { GameGroup, Page } from '../types/gameGroup.ts'
 import { Link } from 'react-router'
+import { useAuth } from '../hooks/useAuth.ts'
 
 function GroupsPage() {
     const [groups, setGroups] = useState<GameGroup[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
+    const { token } = useAuth()
 
     useEffect(() => {
         let ignore = false
@@ -36,6 +38,9 @@ function GroupsPage() {
     return (
         <>
             <h1 className="mb-6 text-3xl font-bold">Find a group</h1>
+            {token && (
+                <Link to="/groups/new" className="mb-6 inline-block rounded-lg bg-violet-700 px-4 py-2 font-semibold text-white">+ New group</Link>
+            )}
             {groups.length === 0 && <p>No groups yet.</p>}
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {groups.map((group) => (
